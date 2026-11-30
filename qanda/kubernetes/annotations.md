@@ -1,0 +1,20 @@
+# Kubernetes. Annotations
+- Что это
+  - Key-value метаданные на объекте Kubernetes (Pod, Deployment, Service, Ingress, Node, и т.д.).
+  - **Не участвуют в селекторах** — нельзя выбрать объекты по аннотации через `kubectl get -l` или `selector` в Service/Deployment.
+  - Хранятся в `metadata.annotations` — map[string]string.
+  - Значения — **строки**, любые (JSON, YAML, base64, URL, числа как строки).
+  - Лимит: **256 KiB** суммарно на объект (включая labels и annotations), ключ — до 63 символов в name + опциональный префикс DNS.
+  - Кластер-scoped и namespaced объекты — у всех есть annotations.
+- Зачем нужны
+  - Передать инструкции **контроллерам и инструментам** (ingress, Prometheus, cert-manager, external-dns, Vault, CSI).
+  - Хранить метаданные, не участвующие в выборке: контакт владельца, тикет, ссылка на runbook, дата деплоя.
+  - Служебные метаданные от Kubernetes и инструментов (kubectl, ArgoCD, Helm, cloud-provider).
+  - Управлять поведением плагинов без изменения их кода (декларативно, через манифест).
+  - Хранить произвольные структуры (JSON) — в отличие от labels, где значения ограничены.
+- Annotations vs Labels
+  - **Labels** — для **идентификации и выборки**: `app=web`, `env=prod`, `version=1.2.3`. Участвуют в selectors, используются в Service, Deployment, NetworkPolicy, affinity.
+  - **Annotations** — для **метаданных и инструкций**: `nginx.ingress.kubernetes.io/rewrite-target`, `prometheus.io/scrape`. **Не участвуют в selectors**.
+  - Оба — key-value, но у labels **строгие ограничения** на значения (≤63 символа, `[a-z0-9A-Z-_.]`), у annotations — **свободный текст** (до 256 KiB суммарно).
+  - Правило: если по полю нужно **выбирать** — label. Если **передать информацию инструменту** — annotation.
+  - Частая ошибка: пытаться выбрать поды по annotation через `kubectl get -l` — не работает.

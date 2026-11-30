@@ -1,0 +1,28 @@
+# Как работает Taint и Toleration?
+- это «не пускай сюда поды без разрешения».
+- Формат: key=value:Effect
+- `kubectl taint nodes node1 gpu=true:NoSchedule`
+- Удалить: `kubectl taint nodes node1 gpu=true:NoSchedule-` (минус в конце!)
+- Эффекты:
+  - NoSchedule — не пускает новые, старые живут.
+  - PreferNoSchedule — старается не пускать, но если нет альтернативы — пустит.
+  - NoExecute — выселяет старые и не пускает новые.
+- Toleration (на поде)
+  - «Мне можно на ноде с таким taint».
+  - operator: Equal (default, с value) или Exists (любой value).
+  - effect: NoSchedule / PreferNoSchedule / NoExecute.
+  - tolerationSeconds — для NoExecute, сколько жить до выселения.
+- Toleration снимает запрет, но НЕ гарантирует размещение.
+- Обычно комбинируют: taint на ноде + toleration + nodeAffinity/nodeSelector.
+- Системные taint'ы
+  - node.kubernetes.io/not-ready:NoExecute
+  - node.kubernetes.io/unreachable:NoExecute
+  - node.kubernetes.io/memory-pressure:NoSchedule
+  - node.kubernetes.io/disk-pressure:NoSchedule
+  - node.kubernetes.io/pid-pressure:NoSchedule
+  - node.kubernetes.io/unschedulable:NoSchedule
+  - У подов по умолчанию toleration на not-ready/unreachable с tolerationSeconds: 300.
+- Taint vs Affinity
+  - Taint — нода → под (repel). Affinity — под → нода (attract).
+  - Taint + toleration — разрешить. Affinity/nodeSelector — притянуть.
+  - Часто комбинируют: taint выделяет ноду, toleration разрешает, affinity притягивает.

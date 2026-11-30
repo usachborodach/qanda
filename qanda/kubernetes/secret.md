@@ -1,0 +1,27 @@
+# Kubernetes. Secret (API объект)
+- Namespaced-объект, хранит конфиденциальные данные в виде key-value.
+- Данные в `data` — **base64-encoded** (не зашифрованы!).
+- Данные в `stringData` — plain text, K8s сам закодирует при сохранении (удобно для ручного создания, но не для Git).
+- Лимит размера одного Secret — **1 MiB** (как у ConfigMap, лимит etcd).
+- Может быть `immutable: true` — нельзя менять, только пересоздать.
+- Зачем нужен (отличие от ConfigMap)
+  - Семантическое разделение: Secret помечен как sensitive, ConfigMap — нет.
+  - Отдельный RBAC: можно дать доступ к ConfigMap, но не к Secret.
+  - **Encryption at rest** — Secret можно шифровать в etcd (ConfigMap — тоже, но обычно шифруют именно Secret).
+  - Поддержка TLS-сертификатов, docker registry credentials, service account tokens — через специализированные типы.
+  - Меньше риск случайно залогировать (хотя `kubectl describe` всё равно показывает ключи, а `kubectl get -o yaml` — base64).
+- Типы Secret
+  - **`Opaque`** — по умолчанию, произвольные key-value. Пароли, токены, ключи.
+  - **`kubernetes.io/service-account-token`** — токен для ServiceAccount (устаревает с 1.24, заменяется projected tokens).
+  - **`kubernetes.io/dockerconfigjson`** — credentials для Docker registry (`.dockerconfigjson`).
+  - **`kubernetes.io/dockercfg`** — legacy-формат для registry.
+  - **`kubernetes.io/basic-auth`** — пара `username`/`password`.
+  - **`kubernetes.io/ssh-auth`** — SSH-ключ (`ssh-privatekey`).
+  - **`kubernetes.io/tls`** — TLS-сертификат (`tls.crt`, `tls.key`).
+  - **`bootstrap.kubernetes.io/token`** — для bootstrap-токенов нод.
+  - Тип задаёт **валидацию полей** и поведение (например, `tls` требует `tls.crt` и `tls.key`).
+- Secret vs Vault / External Secrets Operator
+  - **External Secrets Operator** — синхронизирует секреты из Vault/AWS Secrets Manager/GCP Secret Manager в K8s Secret. Приложение работает с обычным Secret, но источник правды — внешний.
+  - **Sealed Secrets** — шифрует Secret так, чтобы можно было коммитить в Git; расшифровывается только в кластере.
+  - **SOPS + age/KMS** — шифрование файлов в Git, расшифровка на CI/в кластере.
+  - **Правило:** для прода с аудитом и ротацией — Vault/External Secrets. Для простых случаев — K8s Secret + encryption at rest + RBAC.

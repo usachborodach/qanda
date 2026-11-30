@@ -1,0 +1,21 @@
+# Kubernetes. Что такое зона доступности?
+- Изолированный ЦОД (или группа) внутри региона облака.
+- Обычно 3 AZ в регионе (минимум 2, бывает 4-6).
+- Между AZ — низкая задержка (<2 мс), но физическая изоляция.
+- Высокая доступность: реплики распределены, потеря AZ не роняет приложение.
+- SLA: 99.99% multi-AZ vs 99.9% single-AZ.
+- Защита от сбоя дата-центра (пожар, питание, сеть).
+- В Kubernetes
+  - K8s не управляет AZ, а знает через labels на нодах.
+  - Ставит cloud-controller-manager (облако) или вручную (bare-metal).
+  - Labels: topology.kubernetes.io/zone, topology.kubernetes.io/region, kubernetes.io/hostname.
+- Использование при планировании
+  - topologySpreadConstraints + topologyKey: topology.kubernetes.io/zone — равномерное распределение с maxSkew.
+  - podAntiAffinity + topologyKey: zone — «не более одного в AZ» (жёстко, блокирует scaling).
+  - nodeAffinity — «только в определённых AZ».
+  - volumeBindingMode: WaitForFirstConsumer для StatefulSet + PVC (EBS/GCE PD привязаны к AZ).
+- При падении AZ
+  - Ноды NotReady → taint unreachable:NoExecute (tolerationSeconds: 300).
+  - Поды выселяются через 5 мин, контроллер создаёт новые в доступных AZ.
+  - Stateful с PVC может застрять — volume привязан к зоне.
+  - LB перестаёт слать трафик на упавшие ноды.

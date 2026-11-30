@@ -1,0 +1,31 @@
+# Kubernetes. Downward API
+- Механизм передачи полей Pod'а и контейнера в работающий контейнер.
+- Два способа: переменные окружения (`env`) и файлы в томе (`downwardAPI`).
+- Не требует доступа к API-серверу или клиентской библиотеке.
+- Работает только с **ограниченным набором** полей (не любое поле Pod'а доступно).
+- Данные доступны только **своему** поду — нельзя через Downward API получить информацию о другом поде.
+- Зачем нужен
+  - Приложению нужно знать своё имя, namespace, IP, имя ноды — без обращения к API.
+  - Передать лимиты и requests CPU/памяти в приложение (например, для настройки JVM heap или GOMEMLIMIT).
+  - Снизить связность: код не зависит от Kubernetes API.
+  - Идентификатор пода для логирования/метрик (имя пода уникально в namespace).
+  - Передать аннотации/лейблы в приложение (например, версию, окружение).
+- Доступные поля (Pod-level, через `fieldRef`)
+  - `metadata.name` — имя пода.
+  - `metadata.namespace` — namespace пода.
+  - `metadata.uid` — уникальный ID пода.
+  - `metadata.annotations['<KEY>']` — значение конкретной аннотации.
+  - `metadata.labels['<KEY>']` — значение конкретного лейбла.
+  - `spec.serviceAccountName` — имя ServiceAccount (только как env).
+  - `spec.nodeName` — имя ноды, где запущен под (только как env).
+  - `status.hostIP` — основной IP ноды (только как env).
+  - `status.hostIPs` — dual-stack версия (только как env).
+  - `status.podIP` — основной IP пода (только как env).
+  - `status.podIPs` — dual-stack версия (только как env).
+  - `metadata.labels` (все лейблы) и `metadata.annotations` (все аннотации) — **только как файлы** в томе, не как env.
+- Доступные поля (Container-level, через resourceFieldRef)
+  - limits.cpu, requests.cpu
+  - limits.memory, requests.memory
+  - limits.hugepages-*, requests.hugepages-*
+  - limits.ephemeral-storage, requests.ephemeral-storage
+  - Если лимит не задан, kubelet подставляет максимально доступное значение (node allocatable).
