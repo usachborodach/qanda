@@ -1,7 +1,6 @@
 # срочно
 
 # из резюме
-- Развернул и эксплуатирую внутренние Kubernetes-кластеры в on-prem дата-центрах компании: два кластера (стенд и production) на bare-metal и VMware vSphere, Astra Linux в качестве node OS; развертывание kubeadm, CNI Calico, балансировка in-cluster сервисов через MetalLB, локальное хранилище через Longhorn — без зависимости от облачных провайдеров.
 - Встроил Kubernetes в существующую платформу безопасности: cert-manager, выпустивший сертификаты сервисов через внутренний Vault PKI, RBAC и изоляция по namespace для проектов команд разработки.
 - Перевёл 10+ .NET- и вспомогательных сервисов на деплой в Kubernetes через Helm: переиспользуемые чарты с задаваемыми resource limits и HPA, rolling-обновления с readiness/liveness-проверками — время выпуска релиза сократилось с десятков минут ручных операций до нескольких минут конвейером.
 - Закрыл наблюдаемость кластеров: kube-prometheus-stack и kube-state-metrics поверх существующего стека VictoriaMetrics/Grafana, алерты по состоянию нод, подов и контроллеров в Alertmanager с маршрутизацией в Telegram.
@@ -30,7 +29,6 @@
 - ArgoCD
 - s3 хранилища
 - Vault
-- ceph
 - ELK
 - Ansible в declarative режиме
 - Чем отличается L2-сеть от L3-сети?

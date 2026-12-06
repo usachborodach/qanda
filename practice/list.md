@@ -1,4 +1,5 @@
 - longhorn
 - metallb
+- cert-manager, выпустивший сертификаты сервисов через внутренний Vault PKI, RBAC и изоляция по namespace для проектов команд разработки
 - istio
 - ingress
