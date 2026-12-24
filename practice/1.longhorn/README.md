@@ -1,6 +1,6 @@
 # Longhorn: двухнодовый кластер
 
-## Где остановились
+## Прогресс
 
 - Практика: `practice/1.longhorn/1.1_two_nodes.cluster.md`, шаг **1.1.3** (создание ВМ на шаге 1.1.2 выполнено и проверено).
 - На `kptp-gateway` образы из minikube скачаны в Docker; `~/k8s-lab/imgs.tar` уже собран (~3.1G). `pull.refs.txt` — очищенный список; в исходном `pull.txt` ещё есть некорректные строки `sha256:<ID>`.
@@ -11,10 +11,20 @@
 - Cloud-init подключён не через SATA CD, а как read-only virtio-disk `/dev/vdb`: `node-1-seed.iso` и `node-2-seed.iso` созданы `cloud-localds`, SMBIOS содержит `ds=nocloud`. В `node-1-user-data.yaml` дублированный `ssh-ed25519` исправлен; для `node-2` созданы свои user-data, net и meta-data.
 - Записи `node-1`/`node-2` добавлены в `/etc/hosts` на gateway и в обеих ВМ.
 
-## Промпт для следующей сессии
+## Промпт для новой сессии
 
 ```text
 Продолжи практику в practice/1.longhorn/1.1_two_nodes.cluster.md с шага 1.1.3.
-Состояние см. в practice/1.longhorn/README.md: pool k8s-lab и сеть default активны, обе ВМ запущены, диски и seed ISO лежат в /var/lib/libvirt/k8s-lab.
-Сначала проверь доступность ВМ по SSH и применение cloud-init; не используй access_drivers=nop.
+Шаг 1.1.2 уже полностью выполнен: ВМ node-1 и node-2 созданы, настроены через cloud-init и проверены после перезагрузки. Их пересоздавать не нужно.
+
+Состояние на kptp-gateway: pool k8s-lab и сеть default активны, диски и seed ISO лежат в /var/lib/libvirt/k8s-lab, образы из minikube уже собраны в ~/k8s-lab/imgs.tar.
+
+Сначала выполни проверки:
+virsh -c qemu:///system list --all
+ssh lab@node-1 'hostname; cloud-init status'
+ssh lab@node-2 'hostname; cloud-init status'
+
+Если обе ВМ доступны и cloud-init done, выполни шаг 1.1.3 на обеих нодах (open-iscsi, cryptsetup, модули ядра, sysctl и swap), затем переходи к шагу 1.1.4.
+Не используй access_drivers=nop: оставь текущую конфигурацию parsec. Не перемещай backing-образ и overlay-диски по отдельности.
+После изменений обнови README.md, закоммить изменения и отправить их в origin/main.
 ```
