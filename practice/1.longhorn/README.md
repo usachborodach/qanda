@@ -35,3 +35,5 @@ ssh lab@node-2 'hostname; cloud-init status'
 Не используй access_drivers=nop: оставь текущую конфигурацию parsec. Не перемещай backing-образ и overlay-диски по отдельности.
 После изменений обнови README.md, закоммить изменения и отправить их в origin/main.
 ```
+
+1.1.4 готов. перехожу к 1.1.5
