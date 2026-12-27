@@ -36,4 +36,30 @@ ssh lab@node-2 'hostname; cloud-init status'
 После изменений обнови README.md, закоммить изменения и отправить их в origin/main.
 ```
 
-1.1.4 готов. перехожу к 1.1.5
+---
+
+1.1.5
+
+kubeadm join 192.168.122.11:6443 --token 58bnp8.ibmfwx735i577tbi \
+	--discovery-token-ca-cert-hash sha256:7abd8de8c301c75c74b6b5c58d4edef75847dcf9b87360e329350911da2a22ac 
+
+lab@node-1:~$ kubectl describe node node-1 | grep -A8 'Allocated resources'
+kubectl describe node node-2 | grep -A8 'Allocated resources'
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests    Limits
+  --------           --------    ------
+  cpu                950m (47%)  0 (0%)
+  memory             290Mi (2%)  340Mi (2%)
+  ephemeral-storage  0 (0%)      0 (0%)
+  hugepages-1Gi      0 (0%)      0 (0%)
+  hugepages-2Mi      0 (0%)      0 (0%)
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests   Limits
+  --------           --------   ------
+  cpu                100m (5%)  0 (0%)
+  memory             50Mi (0%)  0 (0%)
+  ephemeral-storage  0 (0%)     0 (0%)
+  hugepages-1Gi      0 (0%)     0 (0%)
+  hugepages-2Mi      0 (0%)     0 (0%)
